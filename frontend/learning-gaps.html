@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Gap Analysis - LearnBridge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .gap-message {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 1px solid var(--primary);
+      color: var(--text-main);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+      font-size: 1.05rem;
+      font-weight: 500;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    .gap-message span {
+      font-size: 1.5rem;
+    }
+    .revision-order {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .revision-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+    }
+    .revision-priority {
+      background: var(--primary);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      margin-right: 1rem;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .topic-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic-row:last-child {
+      border-bottom: none;
+    }
+    .topic-score {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .topic-score.weak { color: var(--weak); }
+    .topic-score.average { color: var(--average); }
+    .topic-score.strong { color: var(--strong); }
+    .topic-score.notattempted { color: var(--text-muted); }
+    .progress-bar-mini {
+      width: 120px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-right: 1rem;
+    }
+    .progress-bar-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">🌉 LearnBridge</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="subjects.html">📚 Subjects</a>
+        <a href="learning-gaps.html" class="active">🔍 Learning Gap Analysis</a>
+        <a href="recommendations.html">💡 Recommendations</a>
+        <a href="progress.html">📈 Progress Tracking</a>
+        <a href="profile.html">👤 Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" onclick="Auth.logout()">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="mobile-header" style="display: none;">
+        <div style="font-weight: 700; color: var(--primary);">🌉 LearnBridge</div>
+        <button class="btn btn-secondary" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+      </div>
+
+      <header class="page-header">
+        <h1>Learning Gap Analysis</h1>
+        <p>Know exactly where you stand across every topic.</p>
+      </header>
+
+      <div id="error-alert" class="alert alert-danger"></div>
+      <div id="loading-state" style="text-align: center; padding: 4rem 0;">
+        <p style="color: var(--text-muted);">Analyzing your performance...</p>
+      </div>
+
+      <div id="gaps-container" style="display: none;">
+        <div class="gap-message">
+          <span>💡</span>
+          <div id="gap-message-text"></div>
+        </div>
+
+        <div class="dashboard-grid" style="margin-bottom: 2rem;">
+          <div class="stat-card">
+            <div class="stat-label">Strong Topics</div>
+            <div class="stat-value strong" id="count-strong">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Average Topics</div>
+            <div class="stat-value average" id="count-average">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Weak Topics</div>
+            <div class="stat-value weak" id="count-weak">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Not Attempted</div>
+            <div class="stat-value" style="color: var(--text-muted);" id="count-notattempted">0</div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;" class="gap-grid">
+          <div class="section-card">
+            <div class="section-header">
+              <h2>Priority Revision Order</h2>
+            </div>
+            <div class="section-body">
+              <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">
+                Weakest topics appear first. Focus your study time here.
+              </p>
+              <div class="revision-order" id="revision-order"></div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header">
+              <h2>All Topic Performance</h2>
+            </div>
+            <div class="section-body" style="padding: 0;">
+              <div id="all-topics"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2>Breakdown by Classification</h2>
+          </div>
+          <div class="section-body">
+            <div style="margin-bottom: 1.5rem;">
+              <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--weak); margin-bottom: 0.75rem;">🔴 Weak — Immediate revision</h3>
+              <div id="weak-list" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+              <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--average); margin-bottom: 0.75rem;">🟠 Average — More practice needed</h3>
+              <div id="average-list" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+              <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--strong); margin-bottom: 0.75rem;">🟢 Strong — Keep it up</h3>
+              <div id="strong-list" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+            </div>
+            <div>
+              <h3 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.75rem;">⚪ Not Attempted</h3>
+              <div id="notattempted-list" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @media (max-width: 900px) {
+      .gap-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/learning-gaps.js"></script>
+</body>
+</html>

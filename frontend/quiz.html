@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz - LearnBridge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/quiz.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <main class="main-content" style="margin-left: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 2rem;">
+      <div class="quiz-wrapper" style="width: 100%;">
+        <div id="error-alert" class="alert alert-danger"></div>
+
+        <div id="loading-state" style="text-align: center; padding: 4rem 0;">
+          <p style="color: var(--text-muted);">Loading quiz...</p>
+        </div>
+
+        <div id="quiz-container" style="display: none;">
+          <div class="quiz-header-bar">
+            <div>
+              <h2 id="quiz-topic-name" style="font-size: 1.35rem; font-weight: 700;"></h2>
+              <p id="quiz-question-counter" style="color: var(--text-muted); font-size: 0.9rem;"></p>
+            </div>
+            <div class="quiz-timer" id="quiz-timer">00:00</div>
+          </div>
+
+          <div class="quiz-progress-container">
+            <div class="quiz-progress-fill" id="quiz-progress"></div>
+          </div>
+
+          <div class="question-card">
+            <div class="question-number" id="question-number">Question 1</div>
+            <div class="question-text" id="question-text"></div>
+            <div class="option-list" id="option-list"></div>
+          </div>
+
+          <div class="question-dots" id="question-dots"></div>
+
+          <div class="quiz-nav-bar">
+            <div class="quiz-nav-buttons">
+              <button class="btn btn-secondary" id="prev-btn">← Previous</button>
+              <button class="btn btn-secondary" id="next-btn">Next →</button>
+            </div>
+            <button class="btn btn-primary" id="submit-btn">Submit Quiz</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="confirm-modal-backdrop" id="confirm-modal">
+    <div class="confirm-modal">
+      <h3>Submit Quiz?</h3>
+      <p id="confirm-text">You are about to submit your answers. You cannot change them after submission.</p>
+      <div class="confirm-modal-actions">
+        <button class="btn btn-secondary" id="cancel-submit">Cancel</button>
+        <button class="btn btn-primary" id="confirm-submit">Yes, Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>

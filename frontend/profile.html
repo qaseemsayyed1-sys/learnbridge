@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile - LearnBridge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem auto;
+      text-transform: uppercase;
+    }
+    .profile-name {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .profile-email {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      word-break: break-all;
+    }
+    .profile-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .profile-meta span:first-child {
+      color: var(--text-muted);
+    }
+    .profile-meta span:last-child {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">🌉 LearnBridge</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="subjects.html">📚 Subjects</a>
+        <a href="learning-gaps.html">🔍 Learning Gap Analysis</a>
+        <a href="recommendations.html">💡 Recommendations</a>
+        <a href="progress.html">📈 Progress Tracking</a>
+        <a href="profile.html" class="active">👤 Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" onclick="Auth.logout()">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="mobile-header" style="display: none;">
+        <div style="font-weight: 700; color: var(--primary);">🌉 LearnBridge</div>
+        <button class="btn btn-secondary" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+      </div>
+
+      <header class="page-header">
+        <h1>My Profile</h1>
+        <p>Manage your account details and settings.</p>
+      </header>
+
+      <div id="error-alert" class="alert alert-danger"></div>
+      <div id="success-alert" class="alert alert-success"></div>
+      <div id="loading-state" style="text-align: center; padding: 4rem 0;">
+        <p style="color: var(--text-muted);">Loading profile...</p>
+      </div>
+
+      <div id="profile-container" style="display: none;" class="profile-grid">
+        <div class="section-card">
+          <div class="section-body" style="padding: 2rem 1.5rem;">
+            <div class="profile-avatar" id="avatar">U</div>
+            <div class="profile-name" id="display-name">—</div>
+            <div class="profile-email" id="display-email">—</div>
+
+            <div class="profile-meta">
+              <span>Member since</span>
+              <span id="member-since">—</span>
+            </div>
+            <div class="profile-meta">
+              <span>Quizzes attempted</span>
+              <span id="total-attempts">0</span>
+            </div>
+            <div class="profile-meta">
+              <span>Overall average</span>
+              <span id="overall-avg">—</span>
+            </div>
+            <div class="profile-meta">
+              <span>Role</span>
+              <span id="role-label">Student</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-card" style="margin-bottom: 1.5rem;">
+            <div class="section-header">
+              <h2>Update Name</h2>
+            </div>
+            <div class="section-body">
+              <form id="name-form">
+                <div class="form-group">
+                  <label for="name-input">Full Name</label>
+                  <input type="text" id="name-input" class="form-control" required minlength="2" maxlength="80" />
+                </div>
+                <button type="submit" class="btn btn-primary" id="save-name-btn">Save Name</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header">
+              <h2>Change Password</h2>
+            </div>
+            <div class="section-body">
+              <form id="password-form">
+                <div class="form-group">
+                  <label for="current-password">Current Password</label>
+                  <input type="password" id="current-password" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label for="new-password">New Password</label>
+                  <input type="password" id="new-password" class="form-control" required minlength="8" placeholder="Min. 8 characters" />
+                </div>
+                <div class="form-group">
+                  <label for="confirm-new-password">Confirm New Password</label>
+                  <input type="password" id="confirm-new-password" class="form-control" required minlength="8" />
+                </div>
+                <button type="submit" class="btn btn-primary" id="save-password-btn">Change Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

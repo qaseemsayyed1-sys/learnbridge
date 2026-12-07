@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - LearnBridge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+  <style>
+    .admin-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+      overflow-x: auto;
+    }
+    .admin-tab {
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.9rem;
+    }
+    .admin-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-box h2 {
+      margin-bottom: 1.5rem;
+      font-size: 1.35rem;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .action-btns button {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+    .options-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .options-input-group .form-control {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">🌉 LearnBridge Admin</div>
+      <nav class="sidebar-nav">
+        <a href="admin.html" class="active">🛠️ Admin Dashboard</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" onclick="Auth.logout()">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="mobile-header" style="display: none;">
+        <div style="font-weight: 700; color: var(--primary);">🌉 LearnBridge Admin</div>
+        <button class="btn btn-secondary" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+      </div>
+
+      <header class="page-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage the LearnBridge platform and its content.</p>
+      </header>
+
+      <div id="error-alert" class="alert alert-danger"></div>
+      <div id="success-alert" class="alert alert-success"></div>
+
+      <div class="dashboard-grid" style="grid-template-columns: repeat(5, 1fr);">
+        <div class="stat-card">
+          <div class="stat-label">Students</div>
+          <div class="stat-value primary" id="stat-students">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Subjects</div>
+          <div class="stat-value" id="stat-subjects">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Topics</div>
+          <div class="stat-value" id="stat-topics">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Questions</div>
+          <div class="stat-value" id="stat-questions">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Attempts</div>
+          <div class="stat-value" id="stat-attempts">0</div>
+        </div>
+      </div>
+
+      <div class="section-card" style="margin-bottom: 2rem;">
+        <div class="section-header"><h2>Most Difficult Topics</h2></div>
+        <div class="section-body" style="padding: 0;">
+          <table>
+            <thead>
+              <tr><th>Topic</th><th>Avg Score</th><th>Attempts</th></tr>
+            </thead>
+            <tbody id="difficult-topics-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="students">Students</button>
+        <button class="admin-tab" data-tab="subjects">Subjects</button>
+        <button class="admin-tab" data-tab="topics">Topics</button>
+        <button class="admin-tab" data-tab="questions">Questions</button>
+        <button class="admin-tab" data-tab="resources">Resources</button>
+      </div>
+
+      <div id="tab-students" class="tab-panel active">
+        <div class="section-card">
+          <div class="section-header"><h2>Registered Students</h2></div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+              <tbody id="students-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-subjects" class="tab-panel">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>Subjects</h2>
+            <button class="btn btn-primary" onclick="AdminApp.openSubjectModal()">+ Add Subject</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Name</th><th>Description</th><th>Actions</th></tr></thead>
+              <tbody id="subjects-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-topics" class="tab-panel">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>Topics</h2>
+            <button class="btn btn-primary" onclick="AdminApp.openTopicModal()">+ Add Topic</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Name</th><th>Subject</th><th>Difficulty</th><th>Actions</th></tr></thead>
+              <tbody id="topics-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-questions" class="tab-panel">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>Questions</h2>
+            <button class="btn btn-primary" onclick="AdminApp.openQuestionModal()">+ Add Question</button>
+          </div>
+          <div class="section-body" style="padding-bottom: 0;">
+            <select id="question-topic-filter" class="form-control" style="max-width: 300px; margin-bottom: 1rem;">
+              <option value="">Filter by Topic (All)</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Question</th><th>Topic</th><th>Difficulty</th><th>Actions</th></tr></thead>
+              <tbody id="questions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-resources" class="tab-panel">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>Learning Resources</h2>
+            <button class="btn btn-primary" onclick="AdminApp.openResourceModal()">+ Add Resource</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead><tr><th>Title</th><th>Topic</th><th>Type</th><th>Actions</th></tr></thead>
+              <tbody id="resources-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-box" id="modal-content"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

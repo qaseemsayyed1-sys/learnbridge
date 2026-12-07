@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subjects - LearnBridge</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">🌉 LearnBridge</div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html">📊 Dashboard</a>
+        <a href="subjects.html" class="active">📚 Subjects</a>
+        <a href="learning-gaps.html">🔍 Learning Gap Analysis</a>
+        <a href="recommendations.html">💡 Recommendations</a>
+        <a href="progress.html">📈 Progress Tracking</a>
+        <a href="profile.html">👤 Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width: 100%;" onclick="Auth.logout()">Log out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div class="mobile-header" style="display: none;">
+        <div style="font-weight: 700; color: var(--primary);">🌉 LearnBridge</div>
+        <button class="btn btn-secondary" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Menu</button>
+      </div>
+
+      <header class="page-header">
+        <h1>Subjects & Topics</h1>
+        <p>Select a topic to test your knowledge and find your gaps.</p>
+      </header>
+
+      <div id="error-alert" class="alert alert-danger"></div>
+
+      <div id="subjects-container">
+        <p style="color: var(--text-muted);">Loading subjects...</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/subjects.js"></script>
+</body>
+</html>
