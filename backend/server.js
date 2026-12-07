@@ -20,29 +20,8 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
-const allowedOrigins = [
-  process.env.CLIENT_ORIGIN,
-  process.env.CLIENT_ORIGIN_ALT,
-  'https://learnbridge-frontend1.vercel.app',
-  'http://localhost:5500',
-  'http://127.0.0.1:5500'
-].filter(Boolean);
-
 app.use(helmet());
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      if (!origin) return callback(null, true);
-      
-      if (allowedOrigins.indexOf(origin) !== -1) {
-        return callback(null, true);
-      } else {
-        return callback(new Error(`CORS blocked for origin: ${origin}`));
-      }
-    },
-    credentials: false
-  })
-);
+app.use(cors()); 
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: false }));
